@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  # Development setup - separate containers
+  backend:
+    build:
+      context: .
+      target: backend
+    container_name: yantri-backend
+    ports:
+      - "5000:5000"
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - FLASK_ENV=development
+    volumes:
+      - ./backend:/app
+      - ./outputs:/app/outputs
+    profiles:
+      - dev
+
+  frontend-dev:
+    image: nginx:alpine
+    container_name: yantri-frontend
+    ports:
+      - "3000:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+    profiles:
+      - dev
+
+  # Production setup - single container
+  yantri-testgen:
+    build:
+      context: .
+      target: production
+    container_name: yantri-testgen-prod
+    ports:
+      - "80:80"
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+    volumes:
+      - ./outputs:/app/backend/outputs
+    restart: unless-stopped
+    profiles:
+      - prod
+
+# For development, run: docker-compose --profile dev up
+# For production, run: docker-compose --profile prod up -d

@@ -1,0 +1,60 @@
+# Environment
+.env
+venv/
+env/
+.venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+eggs/
+*.egg
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Outputs
+outputs/
+*.xlsx
+*.csv
+!sample_output.xlsx
+
+# Logs
+*.log
+logs/
+
+# Docker
+.docker/
+
+# Node (if frontend uses npm)
+node_modules/
+npm-debug.log
+
+# Test
+.pytest_cache/
+.coverage
+htmlcov/
+
+# YantriIntelli specific
+nohup.out
+app.pid
+start-testgen.sh
+stop-testgen.sh
+yantri-testgen-deployment.zip
+
+# Deployment artifacts
+*.tar.gz

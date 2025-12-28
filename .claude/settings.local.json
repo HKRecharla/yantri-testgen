@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cp:*)",
+      "Bash(chmod:*)",
+      "Bash(./run.sh:*)",
+      "Bash(curl:*)",
+      "WebFetch(domain:www.yantriintelli.com)",
+      "Bash(lsof:*)",
+      "Bash(kill:*)",
+      "Bash(python3:*)",
+      "Bash(python:*)",
+      "Bash(source:*)",
+      "Bash(pip install:*)",
+      "Bash(docker-compose:*)",
+      "Bash(docker compose:*)",
+      "Read(//Users/harikrishnarecharla/Downloads/**)",
+      "Bash(git init:*)",
+      "Bash(git branch:*)",
+      "Bash(git config:*)",
+      "Bash(git add:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

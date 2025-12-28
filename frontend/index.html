@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YantriIntelli - API Test Case Generator</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --primary-light: #818cf8;
+            --accent: #06b6d4;
+            --accent-glow: rgba(6, 182, 212, 0.3);
+            --bg-dark: #0a0a0f;
+            --bg-card: #12121a;
+            --bg-input: #1a1a25;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border: #2d2d3d;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --gradient-primary: linear-gradient(135deg, #6366f1 0%, #06b6d4 100%);
+            --gradient-glow: radial-gradient(ellipse at center, rgba(99, 102, 241, 0.15) 0%, transparent 70%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated background */
+        .bg-pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            background: 
+                radial-gradient(circle at 20% 20%, rgba(99, 102, 241, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 80% 80%, rgba(6, 182, 212, 0.08) 0%, transparent 40%);
+        }
+
+        .bg-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            background-image: 
+                linear-gradient(rgba(99, 102, 241, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(99, 102, 241, 0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+        }
+
+        #root {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        .header {
+            padding: 1.5rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(20px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(10, 10, 15, 0.8);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--gradient-primary);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.2rem;
+        }
+
+        .logo-text {
+            font-size: 1.4rem;
+            font-weight: 700;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo-subtitle {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        /* Main container */
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 3rem 0;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #fff 0%, #94a3b8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 0 30px rgba(99, 102, 241, 0.1);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .card-icon {
+            width: 36px;
+            height: 36px;
+            background: rgba(99, 102, 241, 0.1);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-light);
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            background: var(--bg-input);
+            padding: 0.25rem;
+            border-radius: 10px;
+            width: fit-content;
+        }
+
+        .tab {
+            padding: 0.6rem 1.25rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+        }
+
+        .tab:hover {
+            color: var(--text-primary);
+        }
+
+        .tab.active {
+            background: var(--gradient-primary);
+            color: white;
+        }
+
+        /* Form elements */
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .form-textarea {
+            min-height: 200px;
+            resize: vertical;
+            line-height: 1.6;
+        }
+
+        .form-select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 1rem;
+            padding-right: 2.5rem;
+        }
+
+        /* Grid */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .grid-2, .grid-3 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Headers input */
+        .headers-container {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1rem;
+        }
+
+        .header-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .header-input {
+            padding: 0.6rem 0.75rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+        }
+
+        .header-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .btn-remove {
+            width: 36px;
+            height: 36px;
+            background: rgba(239, 68, 68, 0.1);
+            border: none;
+            border-radius: 6px;
+            color: var(--error);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .btn-remove:hover {
+            background: rgba(239, 68, 68, 0.2);
+        }
+
+        .btn-add {
+            padding: 0.5rem 1rem;
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px dashed var(--primary);
+            border-radius: 6px;
+            color: var(--primary-light);
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-top: 0.5rem;
+        }
+
+        .btn-add:hover {
+            background: rgba(99, 102, 241, 0.15);
+        }
+
+        /* Buttons */
+        .btn-primary {
+            padding: 1rem 2rem;
+            background: var(--gradient-primary);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            padding: 1rem 2rem;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        /* Results */
+        .results-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .results-header {
+            padding: 1.25rem 1.5rem;
+            background: rgba(99, 102, 241, 0.05);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .results-stats {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-light);
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .test-case-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .test-case-table th {
+            padding: 1rem;
+            text-align: left;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: rgba(0, 0, 0, 0.2);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .test-case-table td {
+            padding: 1rem;
+            font-size: 0.9rem;
+            border-bottom: 1px solid var(--border);
+            vertical-align: top;
+        }
+
+        .test-case-table tr:hover {
+            background: rgba(99, 102, 241, 0.03);
+        }
+
+        .priority-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .priority-P1 { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+        .priority-P2 { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+        .priority-P3 { background: rgba(6, 182, 212, 0.2); color: #22d3ee; }
+        .priority-P4 { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+
+        .severity-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .severity-Critical { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+        .severity-High { background: rgba(249, 115, 22, 0.2); color: #fb923c; }
+        .severity-Medium { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+        .severity-Low { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+
+        .category-badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            background: rgba(99, 102, 241, 0.15);
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--primary-light);
+            text-transform: uppercase;
+        }
+
+        /* Loading */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 10, 15, 0.9);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 3px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            margin-top: 1.5rem;
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        .loading-subtext {
+            margin-top: 0.5rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        /* Download section */
+        .download-section {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(6, 182, 212, 0.1) 100%);
+            border: 1px solid var(--primary);
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+
+        .download-icon {
+            width: 64px;
+            height: 64px;
+            background: var(--gradient-primary);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+        }
+
+        .download-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .download-info {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            padding: 1rem 1.5rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+        }
+
+        .toast.success { border-color: var(--success); }
+        .toast.error { border-color: var(--error); }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Features section */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        @media (max-width: 1024px) {
+            .features-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 640px) {
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .feature-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .feature-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(99, 102, 241, 0.1);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .feature-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .feature-desc {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-dark);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+
+        .table-container {
+            max-height: 500px;
+            overflow: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-pattern"></div>
+    <div class="bg-grid"></div>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // API Configuration - Update this for deployment
+        const API_BASE = window.location.hostname === 'localhost'
+            ? 'http://localhost:5001/api'
+            : '/api';
+
+        // Icons
+        const Icons = {
+            terminal: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>,
+            api: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>,
+            download: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>,
+            play: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>,
+            check: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="20 6 9 17 4 12"/></svg>,
+            plus: <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>,
+            x: <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>,
+            zap: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>,
+            shield: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>,
+            database: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>,
+            layers: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>,
+        };
+
+        function App() {
+            const [activeTab, setActiveTab] = useState('curl');
+            const [curlCommand, setCurlCommand] = useState('');
+            const [apiDetails, setApiDetails] = useState({
+                method: 'GET',
+                url: '',
+                headers: [{ key: '', value: '' }],
+                body: '',
+                queryParams: [{ key: '', value: '' }],
+                contentType: 'application/json',
+                authType: 'None'
+            });
+            const [additionalContext, setAdditionalContext] = useState('');
+            const [outputFormat, setOutputFormat] = useState('xlsx');
+            const [loading, setLoading] = useState(false);
+            const [loadingMessage, setLoadingMessage] = useState('');
+            const [results, setResults] = useState(null);
+            const [previewData, setPreviewData] = useState(null);
+            const [toast, setToast] = useState(null);
+
+            const showToast = (message, type = 'success') => {
+                setToast({ message, type });
+                setTimeout(() => setToast(null), 3000);
+            };
+
+            const handleGenerateTestCases = async () => {
+                setLoading(true);
+                setLoadingMessage('Analyzing API structure...');
+                
+                try {
+                    const payload = activeTab === 'curl' 
+                        ? { curl: curlCommand, format: outputFormat, additionalContext }
+                        : {
+                            method: apiDetails.method,
+                            url: apiDetails.url,
+                            headers: apiDetails.headers.reduce((acc, h) => {
+                                if (h.key) acc[h.key] = h.value;
+                                return acc;
+                            }, {}),
+                            body: apiDetails.body,
+                            queryParams: apiDetails.queryParams.reduce((acc, p) => {
+                                if (p.key) acc[p.key] = p.value;
+                                return acc;
+                            }, {}),
+                            contentType: apiDetails.contentType,
+                            authType: apiDetails.authType,
+                            format: outputFormat,
+                            additionalContext
+                        };
+
+                    setLoadingMessage('Generating comprehensive test cases using framework...');
+                    
+                    const response = await fetch(`${API_BASE}/generate`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        setResults(data);
+                        showToast(`Generated ${data.test_case_count} test cases!`);
+                    } else {
+                        showToast(data.error || 'Generation failed', 'error');
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    showToast('Failed to connect to server', 'error');
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            const handlePreview = async () => {
+                setLoading(true);
+                setLoadingMessage('Generating preview...');
+                
+                try {
+                    const payload = activeTab === 'curl' 
+                        ? { curl: curlCommand, additionalContext }
+                        : {
+                            method: apiDetails.method,
+                            url: apiDetails.url,
+                            headers: apiDetails.headers.reduce((acc, h) => {
+                                if (h.key) acc[h.key] = h.value;
+                                return acc;
+                            }, {}),
+                            body: apiDetails.body,
+                            queryParams: apiDetails.queryParams.reduce((acc, p) => {
+                                if (p.key) acc[p.key] = p.value;
+                                return acc;
+                            }, {}),
+                            contentType: apiDetails.contentType,
+                            authType: apiDetails.authType,
+                            additionalContext
+                        };
+
+                    const response = await fetch(`${API_BASE}/preview`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        setPreviewData(data.test_cases);
+                        showToast(`Preview: ${data.count} test cases`);
+                    }
+                } catch (error) {
+                    showToast('Preview failed', 'error');
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            const addHeader = () => {
+                setApiDetails({
+                    ...apiDetails,
+                    headers: [...apiDetails.headers, { key: '', value: '' }]
+                });
+            };
+
+            const removeHeader = (index) => {
+                setApiDetails({
+                    ...apiDetails,
+                    headers: apiDetails.headers.filter((_, i) => i !== index)
+                });
+            };
+
+            const updateHeader = (index, field, value) => {
+                const newHeaders = [...apiDetails.headers];
+                newHeaders[index][field] = value;
+                setApiDetails({ ...apiDetails, headers: newHeaders });
+            };
+
+            const addQueryParam = () => {
+                setApiDetails({
+                    ...apiDetails,
+                    queryParams: [...apiDetails.queryParams, { key: '', value: '' }]
+                });
+            };
+
+            const removeQueryParam = (index) => {
+                setApiDetails({
+                    ...apiDetails,
+                    queryParams: apiDetails.queryParams.filter((_, i) => i !== index)
+                });
+            };
+
+            const updateQueryParam = (index, field, value) => {
+                const newParams = [...apiDetails.queryParams];
+                newParams[index][field] = value;
+                setApiDetails({ ...apiDetails, queryParams: newParams });
+            };
+
+            return (
+                <>
+                    <header className="header">
+                        <div className="logo">
+                            <div className="logo-icon" style={{background: 'linear-gradient(135deg, #6366f1 0%, #06b6d4 100%)', color: 'white', fontWeight: 'bold', fontSize: '1.1rem'}}>YI</div>
+                            <div>
+                                <div className="logo-text">YantriIntelli</div>
+                                <div className="logo-subtitle">API Test Case Generator</div>
+                            </div>
+                        </div>
+                    </header>
+
+                    <main className="main-container">
+                        <div className="hero">
+                            <h1>Comprehensive Test Case Generator</h1>
+                            <p>Transform your API endpoints into comprehensive test suites.
+                               Simply paste your curl command or enter API details to generate
+                               professional test cases instantly using our advanced framework.</p>
+                        </div>
+
+                        <div className="features-grid">
+                            <div className="feature-card">
+                                <div className="feature-icon">{Icons.zap}</div>
+                                <div className="feature-title">50+ Test Cases</div>
+                                <div className="feature-desc">Generate comprehensive test coverage in seconds</div>
+                            </div>
+                            <div className="feature-card">
+                                <div className="feature-icon">{Icons.shield}</div>
+                                <div className="feature-title">Security Tests</div>
+                                <div className="feature-desc">SQL injection, XSS, auth bypass scenarios</div>
+                            </div>
+                            <div className="feature-card">
+                                <div className="feature-icon">{Icons.database}</div>
+                                <div className="feature-title">Database Tests</div>
+                                <div className="feature-desc">CRUD, integrity, transaction tests</div>
+                            </div>
+                            <div className="feature-card">
+                                <div className="feature-icon">{Icons.layers}</div>
+                                <div className="feature-title">Integration</div>
+                                <div className="feature-desc">Upstream, downstream, mocking scenarios</div>
+                            </div>
+                        </div>
+
+                        <div className="card">
+                            <div className="card-header">
+                                <div className="card-icon">{Icons.terminal}</div>
+                                <div className="card-title">Input API Details</div>
+                            </div>
+
+                            <div className="tabs">
+                                <button 
+                                    className={`tab ${activeTab === 'curl' ? 'active' : ''}`}
+                                    onClick={() => setActiveTab('curl')}
+                                >
+                                    cURL Command
+                                </button>
+                                <button 
+                                    className={`tab ${activeTab === 'manual' ? 'active' : ''}`}
+                                    onClick={() => setActiveTab('manual')}
+                                >
+                                    Manual Input
+                                </button>
+                            </div>
+
+                            {activeTab === 'curl' ? (
+                                <div className="form-group">
+                                    <label className="form-label">Paste your cURL command</label>
+                                    <textarea
+                                        className="form-input form-textarea"
+                                        placeholder={`curl -X POST 'https://api.example.com/users' \\
+  -H 'Content-Type: application/json' \\
+  -H 'Authorization: Bearer token123' \\
+  -d '{"name": "John", "email": "john@example.com"}'`}
+                                        value={curlCommand}
+                                        onChange={(e) => setCurlCommand(e.target.value)}
+                                    />
+                                </div>
+                            ) : (
+                                <>
+                                    <div className="grid-3">
+                                        <div className="form-group">
+                                            <label className="form-label">Method</label>
+                                            <select 
+                                                className="form-input form-select"
+                                                value={apiDetails.method}
+                                                onChange={(e) => setApiDetails({...apiDetails, method: e.target.value})}
+                                            >
+                                                <option>GET</option>
+                                                <option>POST</option>
+                                                <option>PUT</option>
+                                                <option>PATCH</option>
+                                                <option>DELETE</option>
+                                            </select>
+                                        </div>
+                                        <div className="form-group" style={{gridColumn: 'span 2'}}>
+                                            <label className="form-label">URL</label>
+                                            <input
+                                                type="text"
+                                                className="form-input"
+                                                placeholder="https://api.example.com/endpoint"
+                                                value={apiDetails.url}
+                                                onChange={(e) => setApiDetails({...apiDetails, url: e.target.value})}
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div className="grid-2">
+                                        <div className="form-group">
+                                            <label className="form-label">Content Type</label>
+                                            <select 
+                                                className="form-input form-select"
+                                                value={apiDetails.contentType}
+                                                onChange={(e) => setApiDetails({...apiDetails, contentType: e.target.value})}
+                                            >
+                                                <option value="application/json">application/json</option>
+                                                <option value="application/x-www-form-urlencoded">application/x-www-form-urlencoded</option>
+                                                <option value="multipart/form-data">multipart/form-data</option>
+                                                <option value="text/xml">text/xml</option>
+                                            </select>
+                                        </div>
+                                        <div className="form-group">
+                                            <label className="form-label">Auth Type</label>
+                                            <select 
+                                                className="form-input form-select"
+                                                value={apiDetails.authType}
+                                                onChange={(e) => setApiDetails({...apiDetails, authType: e.target.value})}
+                                            >
+                                                <option>None</option>
+                                                <option>Bearer Token</option>
+                                                <option>Basic Auth</option>
+                                                <option>API Key</option>
+                                                <option>OAuth 2.0</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div className="form-group">
+                                        <label className="form-label">Headers</label>
+                                        <div className="headers-container">
+                                            {apiDetails.headers.map((header, index) => (
+                                                <div className="header-row" key={index}>
+                                                    <input
+                                                        type="text"
+                                                        className="header-input"
+                                                        placeholder="Header Key"
+                                                        value={header.key}
+                                                        onChange={(e) => updateHeader(index, 'key', e.target.value)}
+                                                    />
+                                                    <input
+                                                        type="text"
+                                                        className="header-input"
+                                                        placeholder="Header Value"
+                                                        value={header.value}
+                                                        onChange={(e) => updateHeader(index, 'value', e.target.value)}
+                                                    />
+                                                    <button className="btn-remove" onClick={() => removeHeader(index)}>
+                                                        {Icons.x}
+                                                    </button>
+                                                </div>
+                                            ))}
+                                            <button className="btn-add" onClick={addHeader}>
+                                                {Icons.plus} Add Header
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div className="form-group">
+                                        <label className="form-label">Query Parameters</label>
+                                        <div className="headers-container">
+                                            {apiDetails.queryParams.map((param, index) => (
+                                                <div className="header-row" key={index}>
+                                                    <input
+                                                        type="text"
+                                                        className="header-input"
+                                                        placeholder="Parameter Key"
+                                                        value={param.key}
+                                                        onChange={(e) => updateQueryParam(index, 'key', e.target.value)}
+                                                    />
+                                                    <input
+                                                        type="text"
+                                                        className="header-input"
+                                                        placeholder="Parameter Value"
+                                                        value={param.value}
+                                                        onChange={(e) => updateQueryParam(index, 'value', e.target.value)}
+                                                    />
+                                                    <button className="btn-remove" onClick={() => removeQueryParam(index)}>
+                                                        {Icons.x}
+                                                    </button>
+                                                </div>
+                                            ))}
+                                            <button className="btn-add" onClick={addQueryParam}>
+                                                {Icons.plus} Add Parameter
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div className="form-group">
+                                        <label className="form-label">Request Body (JSON)</label>
+                                        <textarea
+                                            className="form-input form-textarea"
+                                            placeholder='{"key": "value"}'
+                                            value={apiDetails.body}
+                                            onChange={(e) => setApiDetails({...apiDetails, body: e.target.value})}
+                                            style={{minHeight: '120px'}}
+                                        />
+                                    </div>
+                                </>
+                            )}
+
+                            <div className="form-group">
+                                <label className="form-label">Additional Context (Optional)</label>
+                                <textarea
+                                    className="form-input"
+                                    placeholder="Describe the API purpose, business logic, special scenarios to test..."
+                                    value={additionalContext}
+                                    onChange={(e) => setAdditionalContext(e.target.value)}
+                                    style={{minHeight: '80px'}}
+                                />
+                            </div>
+
+                            <div className="grid-2">
+                                <div className="form-group">
+                                    <label className="form-label">Output Format</label>
+                                    <select 
+                                        className="form-input form-select"
+                                        value={outputFormat}
+                                        onChange={(e) => setOutputFormat(e.target.value)}
+                                    >
+                                        <option value="xlsx">Excel (.xlsx)</option>
+                                        <option value="csv">CSV (.csv)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div className="btn-group">
+                                <button 
+                                    className="btn-primary" 
+                                    onClick={handleGenerateTestCases}
+                                    disabled={loading || (!curlCommand && activeTab === 'curl') || (!apiDetails.url && activeTab === 'manual')}
+                                >
+                                    {Icons.play} Generate Test Cases
+                                </button>
+                                <button 
+                                    className="btn-secondary" 
+                                    onClick={handlePreview}
+                                    disabled={loading}
+                                >
+                                    Preview First
+                                </button>
+                            </div>
+                        </div>
+
+                        {results && (
+                            <div className="download-section">
+                                <div className="download-icon">{Icons.download}</div>
+                                <div className="download-title">Test Cases Generated!</div>
+                                <div className="download-info">
+                                    {results.test_case_count} test cases across {results.categories?.length || 0} categories
+                                </div>
+                                <a 
+                                    href={`${API_BASE}/download/${results.filename}`}
+                                    className="btn-primary"
+                                    download
+                                >
+                                    {Icons.download} Download {results.filename}
+                                </a>
+                            </div>
+                        )}
+
+                        {previewData && previewData.length > 0 && (
+                            <div className="results-panel">
+                                <div className="results-header">
+                                    <h3>Preview - Test Cases</h3>
+                                    <div className="results-stats">
+                                        <div className="stat">
+                                            <div className="stat-value">{previewData.length}</div>
+                                            <div className="stat-label">Total Cases</div>
+                                        </div>
+                                        <div className="stat">
+                                            <div className="stat-value">
+                                                {new Set(previewData.map(tc => tc.test_category)).size}
+                                            </div>
+                                            <div className="stat-label">Categories</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className="table-container">
+                                    <table className="test-case-table">
+                                        <thead>
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>Category</th>
+                                                <th>Test Case</th>
+                                                <th>Priority</th>
+                                                <th>Severity</th>
+                                                <th>Expected Result</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {previewData.slice(0, 20).map((tc, index) => (
+                                                <tr key={index}>
+                                                    <td style={{fontFamily: 'JetBrains Mono', fontSize: '0.8rem'}}>
+                                                        {tc.testcase_id}
+                                                    </td>
+                                                    <td>
+                                                        <span className="category-badge">{tc.test_category}</span>
+                                                    </td>
+                                                    <td>{tc.test_case}</td>
+                                                    <td>
+                                                        <span className={`priority-badge priority-${tc.priority}`}>
+                                                            {tc.priority}
+                                                        </span>
+                                                    </td>
+                                                    <td>
+                                                        <span className={`severity-badge severity-${tc.severity}`}>
+                                                            {tc.severity}
+                                                        </span>
+                                                    </td>
+                                                    <td>{tc.expected_result}</td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                                {previewData.length > 20 && (
+                                    <div style={{padding: '1rem', textAlign: 'center', color: 'var(--text-muted)'}}>
+                                        Showing 20 of {previewData.length} test cases. Download for full list.
+                                    </div>
+                                )}
+                            </div>
+                        )}
+                    </main>
+
+                    {loading && (
+                        <div className="loading-overlay">
+                            <div className="spinner"></div>
+                            <div className="loading-text">{loadingMessage}</div>
+                            <div className="loading-subtext">Framework-based generation for comprehensive coverage</div>
+                        </div>
+                    )}
+
+                    {toast && (
+                        <div className={`toast ${toast.type}`}>
+                            {toast.type === 'success' ? Icons.check : Icons.x}
+                            {toast.message}
+                        </div>
+                    )}
+                </>
+            );
+        }
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
